@@ -29,12 +29,13 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
 interface DialogContentProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   variant?: 'solid' | 'glass';
+  showClose?: boolean;
 }
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, variant = 'solid', ...props }, ref) => {
+>(({ className, children, variant = 'solid', showClose = true, ...props }, ref) => {
   const isGlass = variant === 'glass';
   const glassStyles = isGlass ? 'glass-surface glass-panel' : '';
 
@@ -51,7 +52,7 @@ const DialogContent = React.forwardRef<
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className={cn(
+        {/* <DialogPrimitive.Close className={cn(
           "absolute right-4 top-4 rounded-full p-1.5 opacity-70 ring-offset-background transition-all hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none",
           isGlass
             ? "bg-white/50 backdrop-blur-sm hover:bg-white/70 border border-white/30"
@@ -59,7 +60,20 @@ const DialogContent = React.forwardRef<
         )}>
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
-        </DialogPrimitive.Close>
+        </DialogPrimitive.Close> */}
+        {showClose && (
+          <DialogPrimitive.Close
+            className={cn(
+              "absolute right-4 top-4 rounded-full p-1.5 opacity-70 ring-offset-background transition-all hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none",
+              isGlass
+                ? "bg-white/50 backdrop-blur-sm hover:bg-white/70 border border-white/30"
+                : "hover:bg-accent"
+            )}
+          >
+            <X className="h-4 w-4" />
+            <span className="sr-only">Close</span>
+          </DialogPrimitive.Close>
+        )}
       </DialogPrimitive.Content>
     </DialogPortal>
   );

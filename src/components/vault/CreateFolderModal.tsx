@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Folder } from 'lucide-react';
+import { Textarea } from '../ui/textarea';
 
 interface CreateFolderModalProps {
   isOpen: boolean;
@@ -50,10 +51,10 @@ export const CreateFolderModal: React.FC<CreateFolderModalProps> = ({
             </div>
             <div>
               <DialogTitle className="bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
-                Create New Folder
+                Create New Album
               </DialogTitle>
               <DialogDescription>
-                Create a new folder to organize your files
+                Create a new Album to organize your files
               </DialogDescription>
             </div>
           </div>
@@ -67,9 +68,20 @@ export const CreateFolderModal: React.FC<CreateFolderModalProps> = ({
                 id="folderName"
                 value={folderName}
                 onChange={(e) => setFolderName(e.target.value)}
-                placeholder="Untitled folder"
+                placeholder="e.g., Family Reunion 2026"
                 autoFocus
                 className="bg-white/60 backdrop-blur-sm border-white/50"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="folderName">Description</Label>
+              <Textarea
+                id="folderName"
+                value={folderName}
+                onChange={(e) => setFolderName(e.target.value)}
+                placeholder="Optional Description"
+                autoFocus
+                className="bg-white/60 backdrop-blur-sm border-1!"
               />
             </div>
           </div>

@@ -14,6 +14,14 @@ import {
   Loader2,
   Pause,
   Play,
+  ChevronLeft,
+  Camera,
+  Video,
+  Music,
+  X,
+  Sparkles,
+  Search,
+  Check
 } from "lucide-react";
 import EnhancedFilePreviewModal from "./EnhancedFilePreviewModal";
 import vaultService, { ItemType, TaggedUser } from "@/api/vaultService";
@@ -70,7 +78,23 @@ export const StoryEditorModal: React.FC<StoryEditorModalProps> = ({
   const [isLoadingMemories, setIsLoadingMemories] = useState(false);
   const [initialFormData, setInitialFormData] = useState<typeof formData | null>(null);
   const [initialExistingFilesCount, setInitialExistingFilesCount] = useState<number>(0);
+  const [currentStep, setCurrentStep] = useState<number>(1);
+  const [customFileNames, setCustomFileNames] = useState<Record<number, string>>({});
+  const [place, setPlace] = useState("");
+  const [templateLink, setTemplateLink] = useState("");
+  const [searchUserQuery, setSearchUserQuery] = useState("");
+  const [availableUsers, setAvailableUsers] = useState<TaggedUser[]>([]);
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (currentStep === 4 && availableUsers.length === 0) {
+      vaultService.lookupHeritageUsers(undefined, 0, 50).then(res => {
+        if (res.success && res.data) {
+          setAvailableUsers(res.data.map((u: any) => ({ userId: u.id, userName: u.name, userEmail: u.email })));
+        }
+      }).catch(err => console.error(err));
+    }
+  }, [currentStep, availableUsers.length]);
 
   useEffect(() => {
     // Clean up when modal closes
@@ -827,8 +851,9 @@ export const StoryEditorModal: React.FC<StoryEditorModalProps> = ({
           throw new Error('Cannot upload file: folder ID is missing');
         }
 
+        const finalName = customFileNames[i] !== undefined ? customFileNames[i] : (formData.title || file.name);
         const metadata = {
-          filename: file.name,
+          filename: finalName,
           filetype: file.type,
           feature: 'vault',
           parentId: folderId,
@@ -1125,138 +1150,322 @@ export const StoryEditorModal: React.FC<StoryEditorModalProps> = ({
     return files.map(file => file.id);
   };
 
+  const handleFileDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer.files);
+    if (files.length > 0) handleFilesUploaded(files);
+  };
+
+  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      if (files.length > 0) handleFilesUploaded(files);
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent variant="glass" className="max-w-xl max-h-[90vh] flex flex-col p-0 rounded-2xl border-white/20 shadow-2xl overflow-hidden">
-        <DialogHeader className="px-4 pt-3 pb-2 flex-shrink-0 border-b border-white/20 bg-white/30 backdrop-blur-sm">
-          <DialogTitle className="text-base font-semibold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
-            {memory ? "Edit Memory" : "Add New Memory"}
-          </DialogTitle>
-        </DialogHeader>
+      <DialogContent variant="glass" className="max-w-xl sm:max-w-2xl max-h-[90vh] flex flex-col p-0 rounded-2xl border-white/20 shadow-2xl overflow-hidden [&>button]:hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/20 bg-white/30 backdrop-blur-sm">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => currentStep > 1 ? setCurrentStep(prev => prev - 1) : null}
+              className={`text-gray-500 hover:text-gray-800 transition-colors ${currentStep === 1 ? 'invisible' : ''}`}
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <h2 className="text-[20px] font-semibold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">Add Memory</h2>
+            <span className="text-sm font-medium text-gray-500">Step {currentStep} of 4</span>
+          </div>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-800 transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
 
-        {/* Upload Progress - Always visible when uploading */}
+        {/* Upload Progress (only when submitting) */}
         {isUploading && (
-          <div className="px-4 pb-2 flex-shrink-0 border-b">
-            <div className="border-0 bg-gradient-to-r from-primary/5 to-primary/10 p-2.5 rounded-lg shadow-sm space-y-1.5">
-              <div className="flex items-center gap-2">
-                <div className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-primary to-primary/90 flex items-center justify-center shadow">
-                  {isPaused ? (
-                    <Pause className="h-3 w-3 text-white" />
-                  ) : (
-                    <Loader2 className="h-3 w-3 text-white animate-spin" />
-                  )}
+          <div className="px-6 py-3 border-b border-white/20 bg-primary/5">
+            <div className="flex items-center gap-3">
+              <Loader2 className="w-4 h-4 animate-spin text-primary" />
+              <div className="flex-1">
+                <div className="flex justify-between text-sm text-gray-700 mb-1">
+                  <span className="font-medium">Uploading {formData.attachments.length} files...</span>
+                  <span className="font-semibold text-primary">{uploadProgress}%</span>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-semibold text-gray-900">
-                    {isPaused
-                      ? 'Upload Paused'
-                      : `Uploading ${currentUploadIndex + 1} of ${formData.attachments.length} file${formData.attachments.length > 1 ? 's' : ''}`
-                    }
-                  </div>
-                  <div className="text-[11px] text-gray-600">
-                    {isPaused ? 'Click Resume to continue' : `${uploadProgress}% complete`}
-                  </div>
-                </div>
-                <div className="flex gap-1">
-                  {isPaused ? (
-                    <Button size="sm" variant="default" onClick={handleResumeUpload} className="h-6 text-[11px] px-2">
-                      <Play className="h-3 w-3 mr-0.5" /> Resume
-                    </Button>
-                  ) : (
-                    <Button size="sm" variant="outline" onClick={handlePauseUpload} className="h-6 text-[11px] px-2 border-primary/30 text-primary hover:bg-primary/10">
-                      <Pause className="h-3 w-3 mr-0.5" /> Pause
-                    </Button>
-                  )}
-                </div>
+                <Progress value={uploadProgress} className="h-1.5 [&>div]:bg-gradient-to-r [&>div]:from-primary [&>div]:to-primary/90 bg-gray-200/50" />
               </div>
-              <Progress
-                value={uploadProgress}
-                className="h-1.5 bg-gray-200/50 [&>div]:bg-gradient-to-r [&>div]:from-primary [&>div]:to-primary/90 rounded-full"
-              />
-              {formData.attachments[currentUploadIndex] && (
-                <div className="flex justify-between items-center text-[11px] text-gray-600">
-                  <span className="truncate max-w-[250px]">
-                    {formData.attachments[currentUploadIndex].name}
-                  </span>
-                  <span className="font-medium text-primary">{uploadProgress}%</span>
-                </div>
-              )}
             </div>
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto px-4">
-          <StoryEditorForm
-            formData={formData}
-            setFormData={setFormData}
-            memory={memory}
-            isUploading={isUploading}
-            isPaused={isPaused}
-            existingFileUrl={existingFileUrl}
-            existingFiles={existingFiles}
-            onRemoveExistingFile={removeExistingFile}
-            newTag={newTag}
-            setNewTag={setNewTag}
-            onAddTag={addTag}
-            onRemoveTag={removeTag}
-            availableMemories={availableMemories}
-            isLoadingMemories={isLoadingMemories}
-            selectedPreviewIndex={selectedPreviewIndex}
-            setSelectedPreviewIndex={setSelectedPreviewIndex}
-            onFilesUploaded={handleFilesUploaded}
-            onRemoveAttachment={removeAttachment}
-            onEditFile={handleEditFile}
-          />
-        </div>
+        {/* Content */}
+        <div className="p-8 min-h-[300px] overflow-y-auto custom-scrollbar">
+          {currentStep === 1 && (
+            <div className="pt-2">
+              <label
+                onDrop={handleFileDrop}
+                onDragOver={(e) => e.preventDefault()}
+                className={`block w-full border-2 border-dashed border-primary/30 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-primary/5 transition-all bg-white/40 backdrop-blur-sm shadow-sm ${formData.attachments.length > 0 ? 'py-8' : 'py-16'}`}
+              >
+                <input type="file" multiple className="hidden" onChange={handleFileInput} />
+                <div className="flex gap-4 mb-4">
+                  <div className="p-3 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-full shadow-sm">
+                    <Camera className="w-6 h-6 text-primary" />
+                  </div>
+                  <div className="p-3 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-full shadow-sm">
+                    <Video className="w-6 h-6 text-primary" />
+                  </div>
+                  <div className="p-3 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-full shadow-sm">
+                    <Music className="w-6 h-6 text-primary" />
+                  </div>
+                </div>
+                <p className="text-base font-medium text-gray-700 mb-2">
+                  Drop files here, or <span className="text-primary hover:underline">browse</span>
+                </p>
+                <p className="text-sm text-gray-500 text-center px-4">
+                  Photos, videos, audio, documents • Multiple files OK • Max 50 MB each
+                </p>
+              </label>
 
-        {editingFileIndex !== null &&
-          formData.attachments[editingFileIndex] && (
-            <EnhancedFilePreviewModal
-              isOpen={true}
-              file={formData.attachments[editingFileIndex]}
-              onClose={() => setEditingFileIndex(null)}
-              onSave={handleSaveEditedFile}
-            />
+              {formData.attachments.length > 0 && (
+                <div className="mt-8">
+                  <p className="text-gray-600 font-medium text-sm mb-3 px-1">{formData.attachments.length} file{formData.attachments.length > 1 ? 's' : ''} selected</p>
+                  <div className="space-y-3">
+                    {formData.attachments.map((file, i) => (
+                      <div key={i} className="flex items-center justify-between bg-white/60 backdrop-blur-sm border border-white/40 shadow-sm rounded-xl p-3 hover:bg-white/80 transition-colors">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center flex-shrink-0">
+                            <Camera className="w-5 h-5 text-primary" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-gray-800 text-sm font-medium mb-1 truncate max-w-[200px] sm:max-w-[300px]">{file.name}</p>
+                            <div className="flex items-center gap-2">
+                              <span className="bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <Camera className="w-3 h-3" /> PHOTO
+                              </span>
+                              <span className="text-gray-500 text-xs">{(file.size / (1024 * 1024)).toFixed(1)} MB</span>
+                            </div>
+                          </div>
+                        </div>
+                        <button onClick={() => removeAttachment(i)} className="text-gray-400 hover:text-red-500 p-2 transition-colors">
+                          <X className="w-5 h-5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <label className="mt-4 block w-full border border-dashed border-primary/30 rounded-xl py-3 text-center text-primary font-medium text-sm cursor-pointer hover:bg-primary/5 transition-colors bg-white/40">
+                    <input type="file" multiple className="hidden" onChange={handleFileInput} />
+                    + Add more files
+                  </label>
+                </div>
+              )}
+            </div>
           )}
 
-        <DialogFooter className="px-4 py-2 border-t flex-shrink-0 gap-2">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={isUploading}
-            className="flex-1 h-8 rounded-lg text-xs text-secondary border-secondary/30 hover:bg-secondary/10 hover:text-secondary hover:border-secondary/50"
-          >
-            Cancel
-          </Button>
-          <Button
-            onClick={handleSave}
-            disabled={
-              isUploading ||
-              isSaving ||
-              !formData.title.trim() ||
-              !formData.type ||
-              !hasChanges() ||
-              (newTag.trim().length > 0 && (newTag.trim().includes(' ') || newTag.trim().length > 20))
-            }
-            className="flex-1 h-8 rounded-lg text-xs bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90"
-          >
-            {isUploading ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                Loading... {uploadProgress}%
-              </>
-            ) : isSaving ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                Saving...
-              </>
-            ) : memory ? (
-              "Update Memory"
-            ) : (
-              "Save Memory"
+          {currentStep === 2 && (
+            <div className="space-y-5 pt-2">
+              <div>
+                <label className="block text-gray-700 text-sm font-medium mb-1.5 px-1">Title *</label>
+                <input
+                  type="text"
+                  value={formData.title}
+                  onChange={e => setFormData(p => ({ ...p, title: e.target.value }))}
+                  placeholder="Give this memory a title"
+                  className="w-full bg-white/60 border border-white/40 focus:border-primary rounded-xl px-4 py-3 text-gray-900 text-sm outline-none placeholder:text-gray-500 transition-colors shadow-sm focus:ring-2 focus:ring-primary/20 backdrop-blur-sm"
+                />
+              </div>
+              <div>
+                <div className="flex justify-between items-center mb-1.5 px-1">
+                  <label className="text-gray-700 text-sm font-medium">Description</label>
+                  {/* <button className="text-primary hover:text-primary/80 flex items-center gap-1 text-xs font-medium transition-colors">
+                          <Sparkles className="w-3.5 h-3.5" /> Suggest with AI
+                      </button> */}
+                </div>
+                <textarea
+                  value={formData.story}
+                  onChange={e => setFormData(p => ({ ...p, story: e.target.value }))}
+                  placeholder="Add a description (optional)"
+                  className="w-full bg-white/60 border border-white/40 focus:border-primary rounded-xl px-4 py-3 text-gray-900 text-sm outline-none placeholder:text-gray-500 min-h-[100px] resize-none transition-colors shadow-sm focus:ring-2 focus:ring-primary/20 backdrop-blur-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-gray-700 text-sm font-medium mb-1.5 px-1">Category</label>
+                <select
+                  value={formData.type}
+                  onChange={e => setFormData(p => ({ ...p, type: e.target.value }))}
+                  className="w-full bg-white/60 border border-white/40 focus:border-primary rounded-xl px-4 py-3 text-gray-900 text-sm outline-none appearance-none transition-colors shadow-sm focus:ring-2 focus:ring-primary/20 backdrop-blur-sm"
+                >
+                  <option value="">Select category (optional)</option>
+                  <option value="photo">Photo</option>
+                  <option value="video">Video</option>
+                  <option value="audio">Audio</option>
+                  <option value="document">Document</option>
+                </select>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-1.5 px-1">Date Taken</label>
+                  <div className="relative">
+                    <input
+                      type="date"
+                      value={formData.date}
+                      onChange={e => setFormData(p => ({ ...p, date: e.target.value }))}
+                      className="w-full bg-white/60 border border-white/40 focus:border-primary rounded-xl px-4 py-3 text-gray-900 text-sm outline-none appearance-none transition-colors shadow-sm focus:ring-2 focus:ring-primary/20 backdrop-blur-sm"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-gray-700 text-sm font-medium mb-1.5 px-1">Place</label>
+                  <input
+                    type="text"
+                    value={place}
+                    onChange={e => setPlace(e.target.value)}
+                    placeholder="Where was this?"
+                    className="w-full bg-white/60 border border-white/40 focus:border-primary rounded-xl px-4 py-3 text-gray-900 text-sm outline-none placeholder:text-gray-500 transition-colors shadow-sm focus:ring-2 focus:ring-primary/20 backdrop-blur-sm"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="flex items-center gap-2 text-gray-700 text-sm font-medium mb-1.5 px-1">
+                  <span className="text-primary text-base">🏛️</span> Link to Temple <span className="text-gray-400 font-normal">(optional)</span>
+                </label>
+                <input
+                  type="text"
+                  value={templateLink}
+                  onChange={e => setTemplateLink(e.target.value)}
+                  placeholder="Search temples..."
+                  className="w-full bg-white/60 border border-white/40 focus:border-primary rounded-xl px-4 py-3 text-gray-900 text-sm outline-none placeholder:text-gray-500 transition-colors shadow-sm focus:ring-2 focus:ring-primary/20 backdrop-blur-sm"
+                />
+              </div>
+            </div>
+          )}
+
+          {currentStep === 3 && (
+            <div className="pt-2">
+              <p className="text-gray-700 font-medium text-[15px] mb-1">Name each file individually — or skip and they'll use the story title.</p>
+              <p className="text-gray-500 text-sm mb-6">Story title: <span className="text-gray-900 font-semibold">{formData.title || 'Untitled'}</span></p>
+
+              <div className="space-y-4">
+                {formData.attachments.length === 0 && (
+                  <div className="p-8 text-center border border-dashed border-gray-300 rounded-xl bg-white/50 backdrop-blur-sm">
+                    <p className="text-gray-500 text-sm">No files uploaded. You can skip this step.</p>
+                  </div>
+                )}
+                {formData.attachments.map((file, i) => (
+                  <div key={i} className="flex flex-col sm:flex-row gap-4 bg-white/60 backdrop-blur-sm border border-white/40 p-4 rounded-xl shadow-sm">
+                    <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary/10 to-secondary/10 flex items-center justify-center flex-shrink-0">
+                      <Camera className="w-6 h-6 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="bg-primary/10 text-primary text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                          <Camera className="w-3 h-3" /> PHOTO
+                        </span>
+                        <span className="text-gray-500 text-xs truncate max-w-[200px]">{file.name}</span>
+                      </div>
+                      <div className="relative">
+                        <input
+                          type="text"
+                          value={customFileNames[i] !== undefined ? customFileNames[i] : (formData.title || '')}
+                          onChange={(e) => setCustomFileNames(p => ({ ...p, [i]: e.target.value }))}
+                          className="w-full bg-white/80 border border-white/60 focus:border-primary rounded-xl pl-4 pr-14 py-2.5 text-gray-900 text-sm outline-none transition-colors shadow-sm focus:ring-2 focus:ring-primary/20 backdrop-blur-sm"
+                        />
+                        <button
+                          onClick={() => setCustomFileNames(p => { const newP = { ...p }; delete newP[i]; return newP; })}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 text-sm font-medium transition-colors"
+                        >
+                          Clear
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {currentStep === 4 && (
+            <div className="pt-2 flex flex-col h-[400px]">
+              <p className="text-gray-700 font-medium text-[15px] mb-4">Tag people in this memory ({formData.taggedUsers.length} selected)</p>
+
+              <div className="relative mb-4 flex-shrink-0">
+                <Search className="w-4 h-4 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchUserQuery}
+                  onChange={e => setSearchUserQuery(e.target.value)}
+                  placeholder="Search people..."
+                  className="w-full bg-white/60 border border-white/40 focus:border-primary rounded-xl pl-10 pr-4 py-3 text-gray-900 text-sm outline-none placeholder:text-gray-500 transition-colors shadow-sm focus:ring-2 focus:ring-primary/20 backdrop-blur-sm"
+                />
+              </div>
+
+              <div className="flex-1 space-y-1.5 overflow-y-auto">
+                {availableUsers.length === 0 && (
+                  <div className="flex items-center justify-center p-8 text-gray-500 text-sm">
+                    <Loader2 className="w-5 h-5 animate-spin mr-2" /> Loading users...
+                  </div>
+                )}
+                {availableUsers.filter(u => !searchUserQuery || u.userName.toLowerCase().includes(searchUserQuery.toLowerCase())).map((user, i) => {
+                  const isSelected = formData.taggedUsers.some(tu => tu.userId === user.userId);
+                  return (
+                    <label key={user.userId} className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all border ${isSelected ? 'bg-primary/5 border-primary/20' : 'bg-white/40 border-transparent hover:bg-white/60'} shadow-sm backdrop-blur-sm`}>
+                      <div className={`w-4 h-4 rounded border flex items-center justify-center transition-colors ${isSelected ? 'bg-primary border-primary text-white' : 'border-gray-300 bg-white'}`}>
+                        {isSelected && <Check className="w-3 h-3 font-bold" />}
+                      </div>
+                      <input
+                        type="checkbox"
+                        className="hidden"
+                        checked={isSelected}
+                        onChange={() => {
+                          if (isSelected) {
+                            setFormData(p => ({ ...p, taggedUsers: p.taggedUsers.filter(tu => tu.userId !== user.userId) }));
+                          } else {
+                            setFormData(p => ({ ...p, taggedUsers: [...p.taggedUsers, user] }));
+                          }
+                        }}
+                      />
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary text-white flex items-center justify-center text-xs font-semibold uppercase shadow-sm">
+                        {user.userName[0]}
+                      </div>
+                      <span className="text-gray-900 text-sm font-medium">{user.userName}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex justify-between items-center px-6 py-4 border-t border-white/20 bg-white/30 backdrop-blur-sm rounded-b-2xl">
+          <div className="flex gap-[6px]">
+            {[1, 2, 3, 4].map(step => (
+              <div key={step} className={`w-2 h-2 rounded-full transition-all ${currentStep === step ? 'bg-primary w-4' : 'bg-gray-300'}`} />
+            ))}
+          </div>
+          <div className="flex items-center gap-3">
+            {currentStep === 3 && (
+              <Button variant="ghost" className="text-gray-600 hover:text-gray-900 hover:bg-gray-200/50" onClick={() => setCurrentStep(4)}>Skip all</Button>
             )}
-          </Button>
-        </DialogFooter>
+            {currentStep === 4 && (
+              <Button variant="outline" className="border-secondary/30 text-secondary hover:bg-secondary/10 hover:border-secondary/50 shadow-sm h-10 px-6">Save as Draft</Button>
+            )}
+            <Button
+              className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white shadow-md h-10 px-8 rounded-lg font-medium"
+              onClick={() => {
+                if (currentStep === 2 && !formData.title.trim()) {
+                  toast({ title: 'Title Required', variant: 'destructive', description: "Please provide a memory title." });
+                  return;
+                }
+                if (currentStep < 4) setCurrentStep(prev => prev + 1);
+                else handleSave();
+              }}
+            >
+              {currentStep === 4 ? (isSaving || isUploading ? 'Saving...' : 'Publish Memory') : 'Next'}
+            </Button>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

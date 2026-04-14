@@ -55,6 +55,7 @@ import {
   UserCheck,
   UserPlus,
   ChevronDown,
+  SlidersHorizontal,
 } from "lucide-react";
 import vaultService, {
   FileType,
@@ -66,6 +67,8 @@ import vaultService, {
 import { useFileDownload } from "@/hooks/useFileDownload";
 import { PermissionGate } from "@/components/common/PermissionGate";
 import { FEATURES } from "@/config/permissionConfig";
+import { CreateStoryModal } from "@/components/vault/CreateStoryModal";
+import { StoryViewer } from "@/components/vault/StoryViewer";
 
 interface Collection {
   id: string;
@@ -113,6 +116,16 @@ const Vault = () => {
 
   const [selectedMemory, setSelectedMemory] = useState<any>(null);
   const [selectedItem, setSelectedItem] = useState<VaultFile | null>(null);
+  const [isCreateStoryOpen, setIsCreateStoryOpen] = useState(false);
+  const [isStoryViewerOpen, setIsStoryViewerOpen] = useState(false);
+  const [selectedStoryUser, setSelectedStoryUser] = useState<any>(null);
+  console.log("selectedStoryUser", selectedStoryUser)
+  const mockStories = [
+    { id: 1, title: 'Summer Vacay', user: { name: 'Hari Sankar', initials: 'H', avatar: null }, hasUnseen: true },
+    { id: 2, title: 'Wedding Memories', user: { name: 'Alice Smith', initials: 'AS', avatar: null }, hasUnseen: true },
+    { id: 3, title: 'Family Dinner', user: { name: 'Uncle Bob', initials: 'UB', avatar: null }, hasUnseen: false },
+  ];
+
   const [itemToDelete, setItemToDelete] = useState<VaultFile | null>(null);
   const [memoryToDelete, setMemoryToDelete] = useState<{ id: string; title: string; fileCount: number } | null>(null);
   const [itemToMove, setItemToMove] = useState<VaultFile | null>(null);
@@ -1135,8 +1148,8 @@ const Vault = () => {
   // Priority: sharedFilter > tagFilter > all memories
   const filteredMemories =
     sharedFilter !== 'none' ? sharedMemories :
-    tagFilter !== 'all' ? taggedMemories :
-    memories;
+      tagFilter !== 'all' ? taggedMemories :
+        memories;
   const filteredItems = currentItems.filter(item =>
     item.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -1167,15 +1180,7 @@ const Vault = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <PageBanner
-        heading="Preserve My Family"
-        caption="Save your memories, rituals and records for future generations"
-        stats={[
-          { value: totalMemoriesCount, label: 'Memories' },
-        ]}
-      />
-
-      <div className="container mx-auto px-4 py-2">
+      <div className="container mx-auto px-4 py-4">
         <div className="bg-neutral-50 p-3 lg:p-4 rounded-lg">
           <div className="flex flex-col lg:flex-row gap-4">
             {/* Desktop Sidebar */}
@@ -1254,468 +1259,275 @@ const Vault = () => {
               </SheetContent>
             </Sheet>
 
-            {/* Main Content */}
             <div className="flex-1 min-w-0 flex flex-col gap-4">
-              {storageInfo && (
-                <StorageInfo
-                  totalBytes={storageInfo.totalBytes}
-                  usedBytes={storageInfo.usedBytes}
-                />
-              )}
-
-              {/* Mobile filter dropdown - single selector for all filter options */}
-              <div className="lg:hidden">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="w-full flex items-center justify-between gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-medium text-gray-700 shadow-sm hover:border-gray-300 transition-colors">
-                      <div className="flex items-center gap-2">
-                        {sharedFilter === 'shared-with-me' ? (
-                          <>
-                            <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center">
-                              <Users className="w-3.5 h-3.5 text-purple-600" />
-                            </div>
-                            <span>Shared with Me</span>
-                          </>
-                        ) : sharedFilter === 'shared-by-me' ? (
-                          <>
-                            <div className="w-6 h-6 rounded-full bg-violet-100 flex items-center justify-center">
-                              <Users className="w-3.5 h-3.5 text-violet-600" />
-                            </div>
-                            <span>Shared by Me</span>
-                          </>
-                        ) : tagFilter === 'tagged-me' ? (
-                          <>
-                            <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center">
-                              <UserCheck className="w-3.5 h-3.5 text-blue-600" />
-                            </div>
-                            <span>I'm Tagged In</span>
-                          </>
-                        ) : tagFilter === 'tagged-others' ? (
-                          <>
-                            <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center">
-                              <UserPlus className="w-3.5 h-3.5 text-indigo-600" />
-                            </div>
-                            <span>My Tags</span>
-                          </>
-                        ) : (
-                          <>
-                            <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center">
-                              <Grid className="w-3.5 h-3.5 text-primary" />
-                            </div>
-                            <span>All Memories</span>
-                          </>
-                        )}
-                      </div>
-                      <ChevronDown className="w-4 h-4 text-gray-400" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="center" className="w-56 bg-white border border-gray-200 rounded-xl p-1.5 shadow-lg">
-                    <DropdownMenuItem
-                      onClick={() => { setTagFilter('all'); setSharedFilter('none'); }}
-                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer ${
-                        tagFilter === 'all' && sharedFilter === 'none' ? 'bg-primary/10 text-primary' : 'hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className={`w-7 h-7 rounded-full flex items-center justify-center ${
-                        tagFilter === 'all' && sharedFilter === 'none' ? 'bg-primary/20' : 'bg-gray-100'
-                      }`}>
-                        <Grid className={`w-4 h-4 ${tagFilter === 'all' && sharedFilter === 'none' ? 'text-primary' : 'text-gray-500'}`} />
-                      </div>
-                      <span className="font-medium">All Memories</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => { setTagFilter('tagged-me'); setSharedFilter('none'); }}
-                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer ${
-                        tagFilter === 'tagged-me' ? 'bg-blue-50 text-blue-700' : 'hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className={`w-7 h-7 rounded-full flex items-center justify-center ${
-                        tagFilter === 'tagged-me' ? 'bg-blue-100' : 'bg-blue-50'
-                      }`}>
-                        <UserCheck className={`w-4 h-4 ${tagFilter === 'tagged-me' ? 'text-blue-600' : 'text-blue-500'}`} />
-                      </div>
-                      <span className="font-medium">I'm Tagged In</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => { setTagFilter('tagged-others'); setSharedFilter('none'); }}
-                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer ${
-                        tagFilter === 'tagged-others' ? 'bg-indigo-50 text-indigo-700' : 'hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className={`w-7 h-7 rounded-full flex items-center justify-center ${
-                        tagFilter === 'tagged-others' ? 'bg-indigo-100' : 'bg-indigo-50'
-                      }`}>
-                        <UserPlus className={`w-4 h-4 ${tagFilter === 'tagged-others' ? 'text-indigo-600' : 'text-indigo-500'}`} />
-                      </div>
-                      <span className="font-medium">My Tags</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => { setSharedFilter('shared-with-me'); setTagFilter('all'); }}
-                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer ${
-                        sharedFilter === 'shared-with-me' ? 'bg-purple-50 text-purple-700' : 'hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className={`w-7 h-7 rounded-full flex items-center justify-center ${
-                        sharedFilter === 'shared-with-me' ? 'bg-purple-100' : 'bg-purple-50'
-                      }`}>
-                        <Users className={`w-4 h-4 ${sharedFilter === 'shared-with-me' ? 'text-purple-600' : 'text-purple-500'}`} />
-                      </div>
-                      <span className="font-medium">Shared with Me</span>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => { setSharedFilter('shared-by-me'); setTagFilter('all'); }}
-                      className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg cursor-pointer ${
-                        sharedFilter === 'shared-by-me' ? 'bg-violet-50 text-violet-700' : 'hover:bg-gray-50'
-                      }`}
-                    >
-                      <div className={`w-7 h-7 rounded-full flex items-center justify-center ${
-                        sharedFilter === 'shared-by-me' ? 'bg-violet-100' : 'bg-violet-50'
-                      }`}>
-                        <Users className={`w-4 h-4 ${sharedFilter === 'shared-by-me' ? 'text-violet-600' : 'text-violet-500'}`} />
-                      </div>
-                      <span className="font-medium">Shared by Me</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+              <div className="mb-4">
+                <h1 className="text-3xl font-bold text-gray-900 mb-1">Memories & Stories</h1>
+                <p className="text-sm text-gray-500">
+                  {totalMemoriesCount} memories in your family tree · {collections.all?.filter(c => c.fileCount > 0).length || folderItems.filter(i => i.itemType === 'FOLDER').length || 0} albums · 0 stories
+                </p>
               </div>
 
-              <VaultContent
-                filteredMemories={filteredMemories}
-                isLoadingFiles={isLoadingFiles}
-                isLoadingTagged={isLoadingTagged || isLoadingShared}
-                tagFilter={tagFilter}
-                sharedFilter={sharedFilter}
-                activeTab={activeTab}
-                setActiveTab={setActiveTab}
-                viewMode={viewMode}
-                setViewMode={setViewMode}
-                searchInput={searchInput}
-                setSearchInput={setSearchInput}
-                searchQuery={searchQuery}
-                setSearchQuery={setSearchQuery}
-                handleSearch={handleSearch}
-                handleSearchKeyDown={handleSearchKeyDown}
-                showFilters={showFilters}
-                setShowFilters={setShowFilters}
-                filters={filters}
-                setFilters={setFilters}
-                onOpenStoryModal={() => setIsStoryModalOpen(true)}
-                onViewMemory={handleViewMemory}
-                onEditMemory={handleEditMemory}
-                onDeleteMemory={handleDeleteMemory}
-                onShareMemory={handleShareMemory}
-                onManageShares={handleManageShares}
-              />
+              {/* Top Tabs & Actions */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between border-b border-gray-200 pb-px mb-6 gap-4">
+                <div className="flex gap-6 relative translate-y-px">
+                  <button
+                    onClick={() => { setMainView('file-types'); setSharedFilter('none'); }}
+                    className={`pb-3 text-sm font-semibold border-b-2 transition-colors ${mainView === 'file-types' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-800'}`}
+                  >
+                    Posts
+                  </button>
+                  <button
+                    onClick={() => { setMainView('my-files'); setSharedFilter('none'); }}
+                    className={`pb-3 text-sm font-semibold border-b-2 transition-colors ${mainView === 'my-files' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-800'}`}
+                  >
+                    Albums
+                  </button>
+                  <button
+                    onClick={() => { setMainView('shared'); setSharedFilter('shared-with-me'); }}
+                    className={`pb-3 text-sm font-semibold border-b-2 transition-colors ${mainView === 'shared' ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-800'}`}
+                  >
+                    Stories
+                  </button>
+                </div>
 
-      <PermissionGate featureCode={FEATURES.VAULT_MANAGEMENT} action="create">
-        <Button
-          className="lg:hidden fixed bottom-6 right-6 rounded-full w-14 h-14 shadow-lg bg-accent hover:bg-accent/90 z-50"
-          onClick={() => setIsStoryModalOpen(true)}
-          title="Add new memory"
-          aria-label="Add new memory"
-        >
-          <Plus className="h-6 w-6" />
-        </Button>
-      </PermissionGate>
+                <div className="flex items-center gap-3">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <input
+                      type="text"
+                      placeholder="Search Memories..."
+                      value={searchInput}
+                      onChange={e => setSearchInput(e.target.value)}
+                      onKeyDown={handleSearchKeyDown}
+                      onBlur={handleSearch}
+                      className="pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg text-sm w-full md:w-64 outline-none focus:border-primary transition-colors focus:ring-2 focus:ring-primary/20"
+                    />
+                  </div>
+                  <Button variant="outline" onClick={() => setShowFilters(!showFilters)} className="gap-2 h-[38px] text-gray-700 font-medium bg-white border-gray-200 hover:bg-gray-50 shadow-sm rounded-lg">
+                    <SlidersHorizontal className="w-4 h-4" /> Filter
+                  </Button>
+                </div>
+              </div>
 
-      <div className="hidden">
-        <div className="mb-6">
-          <Tabs value={mainView} onValueChange={(v) => setMainView(v as any)}>
-            <TabsContent value="my-files" className="space-y-4">
-              <div className="flex flex-col md:flex-row gap-4 mb-6">
-                <div className="flex gap-2">
-                  <PermissionGate featureCode={FEATURES.VAULT_MANAGEMENT} action="create">
-                    <Button
-                      onClick={() => setIsCreateFolderModalOpen(true)}
-                      variant="outline"
-                    >
-                      <FolderPlus className="h-4 w-4 mr-2" />
-                      New Folder
-                    </Button>
-                  </PermissionGate>
-                  {clipboard && (
-                    <Button
-                      onClick={handlePasteItem}
-                      variant="default"
-                      className="bg-teal-600 hover:bg-teal-700"
-                    >
-                      <ClipboardPaste className="h-4 w-4 mr-2" />
-                      Paste {clipboard.item.name}
-                    </Button>
+              {/* Content Area */}
+              <div className="bg-transparent">
+                <div className="flex flex-col gap-4">
+                  {/* Filters Row */}
+                  {showFilters && mainView === 'file-types' && (
+                    <div className="flex flex-col sm:flex-row gap-3 animate-in slide-in-from-top-2 p-4 bg-white border border-gray-100 rounded-xl shadow-sm mb-2">
+                      <div className="flex-1">
+                        <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5 block">Relation</label>
+                        <Input
+                          placeholder="e.g. self, father"
+                          value={filters.relation}
+                          onChange={e => setFilters({ ...filters, relation: e.target.value })}
+                          className="h-9 focus-visible:ring-primary/20"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5 block">Event Type</label>
+                        <Input
+                          placeholder="e.g. birthday, wedding"
+                          value={filters.event}
+                          onChange={e => setFilters({ ...filters, event: e.target.value })}
+                          className="h-9 focus-visible:ring-primary/20"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5 block">Year</label>
+                        <Input
+                          placeholder="e.g. 2023"
+                          value={filters.year}
+                          onChange={e => setFilters({ ...filters, year: e.target.value })}
+                          className="h-9 focus-visible:ring-primary/20"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {mainView === 'file-types' && (
+                    <VaultContent
+                      filteredMemories={filteredMemories}
+                      isLoadingFiles={isLoadingFiles}
+                      isLoadingTagged={isLoadingTagged || isLoadingShared}
+                      tagFilter={tagFilter}
+                      sharedFilter={sharedFilter}
+                      activeTab={activeTab}
+                      setActiveTab={setActiveTab}
+                      viewMode={viewMode}
+                      setViewMode={setViewMode}
+                      searchInput={searchInput}
+                      setSearchInput={setSearchInput}
+                      searchQuery={searchQuery}
+                      setSearchQuery={setSearchQuery}
+                      handleSearch={handleSearch}
+                      handleSearchKeyDown={handleSearchKeyDown}
+                      showFilters={false}
+                      setShowFilters={setShowFilters}
+                      filters={filters}
+                      setFilters={setFilters}
+                      onOpenStoryModal={() => setIsStoryModalOpen(true)}
+                      onViewMemory={handleViewMemory}
+                      onEditMemory={handleEditMemory}
+                      onDeleteMemory={handleDeleteMemory}
+                      onShareMemory={handleShareMemory}
+                      onManageShares={handleManageShares}
+                    />
+                  )}
+
+                  {mainView === 'my-files' && (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between mb-4 mt-2 border-b border-gray-100 pb-4">
+                        <h3 className="text-sm font-semibold text-gray-500 tracking-wider uppercase">ALBUMS</h3>
+                        <PermissionGate featureCode={FEATURES.VAULT_MANAGEMENT} action="create">
+                          <Button
+                            onClick={() => setIsCreateFolderModalOpen(true)}
+                            variant="ghost"
+                            className="text-primary hover:text-primary hover:bg-primary/10 gap-1.5 h-8 px-3"
+                          >
+                            <Plus className="h-4 w-4" />
+                            New Album
+                          </Button>
+                        </PermissionGate>
+                      </div>
+
+                      {breadcrumbPath.length > 0 && (
+                        <div className="mb-4">
+                          <FolderBreadcrumb
+                            path={breadcrumbPath}
+                            onNavigate={handleNavigateToFolder}
+                          />
+                        </div>
+                      )}
+
+                      {isLoadingFiles ? (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                          {Array.from({ length: 5 }).map((_, index) => (
+                            <Card key={index} className="overflow-hidden border border-gray-100 shadow-sm rounded-xl">
+                              <CardContent className="p-4 space-y-3">
+                                <Skeleton className="h-16 w-16 rounded-xl bg-gray-100 mx-auto" />
+                                <Skeleton className="h-4 w-3/4 mx-auto" />
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      ) : filteredItems.length === 0 ? (
+                        currentFolderId !== null ? (
+                          <div className="flex flex-col items-center justify-center py-24 text-center">
+                            <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-4 border border-primary/20">
+                              <Camera className="w-7 h-7 text-primary" />
+                            </div>
+                            <h3 className="text-xl font-bold text-gray-900 mb-2">No memories yet</h3>
+                            <p className="text-gray-500 mb-8 max-w-[300px]">Start preserving your family's story by uploading photos, videos, or documents.</p>
+                            <PermissionGate featureCode={FEATURES.VAULT_MANAGEMENT} action="create">
+                              <Button onClick={() => setIsStoryModalOpen(true)} className="bg-gradient-to-r from-primary to-secondary hover:from-primary/90 hover:to-secondary/90 text-white shadow-md rounded-xl h-11 px-8">
+                                <Plus className="h-4 w-4 mr-2" />
+                                Add Memory
+                              </Button>
+                            </PermissionGate>
+                          </div>
+                        ) : (
+                          <div className="text-center py-16">
+                            <div className="w-16 h-16 mx-auto bg-gray-100 rounded-2xl flex items-center justify-center mb-4 border border-gray-200">
+                              <FolderIcon className="h-8 w-8 text-gray-400" />
+                            </div>
+                            <h3 className="text-lg font-semibold text-gray-900 mb-2">No albums yet</h3>
+                            <p className="text-gray-500 mb-6">Create an album to organize your family memories.</p>
+                          </div>
+                        )
+                      ) : (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                          {filteredItems.map((item) => (
+                            <div
+                              key={item.id}
+                              onClick={() => handleOpenItem(item)}
+                              className="group flex flex-col bg-white border border-gray-200 hover:border-primary/50 hover:shadow-md transition-all rounded-2xl p-5 cursor-pointer"
+                            >
+                              <div className="flex-1 flex flex-col items-center justify-center py-4">
+                                <div className="w-20 h-20 bg-gray-50 border border-gray-100 rounded-2xl flex items-center justify-center mb-4 group-hover:bg-primary/5 group-hover:scale-105 transition-all relative overflow-hidden">
+                                  {item.itemType === 'FOLDER' ? (
+                                    <>
+                                      <FolderIcon className="w-10 h-10 text-gray-400 group-hover:text-primary transition-colors" />
+                                      <div className="absolute inset-x-0 bottom-1.5 flex justify-center">
+                                        <span className="text-[10px] font-medium text-gray-500 group-hover:text-primary/70">{item.sizeBytes || 0} items</span>
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <div className="w-full h-full relative" style={{ backgroundImage: `url(${item.s3Url || ''})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+                                      {!item.s3Url && (
+                                        <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
+                                          {item.fileType === 'IMAGE' ? <Camera className="w-8 h-8 text-gray-400" /> :
+                                            item.fileType === 'VIDEO' ? <Video className="w-8 h-8 text-gray-400" /> :
+                                              <FileText className="w-8 h-8 text-gray-400" />}
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                                <p className="text-sm font-semibold text-gray-900 text-center truncate w-full group-hover:text-primary">{item.name}</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {mainView === 'shared' && (
+                    <div className="py-6 min-h-[500px]">
+                      <div className="flex gap-4 overflow-x-auto pb-6 px-1 snap-x scrollbar-hide">
+                        {/* Create Bubble */}
+                        <div className="flex flex-col items-center gap-2 cursor-pointer snap-start min-w-[72px]" onClick={() => setIsCreateStoryOpen(true)}>
+                          <div className="w-16 h-16 rounded-full border border-dashed border-primary/50 flex items-center justify-center bg-white/50 backdrop-blur-sm hover:bg-primary/5 transition-colors shadow-sm relative overflow-hidden">
+                            <Plus className="w-6 h-6 text-primary absolute" />
+                          </div>
+                          <span className="text-xs font-semibold text-gray-700">Create</span>
+                        </div>
+
+                        {/* Story Bubbles */}
+                        {mockStories.map(story => (
+                          <div key={story.id} className="flex flex-col items-center gap-2 cursor-pointer snap-start min-w-[72px]" onClick={() => { setSelectedStoryUser(story); setIsStoryViewerOpen(true); }}>
+                            <div className={`w-16 h-16 rounded-full p-[2px] transition-transform hover:scale-105 ${story.hasUnseen ? 'bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500' : 'bg-gray-300'}`}>
+                              <div className="w-full h-full rounded-full border-[3px] border-white/90 bg-gray-100 flex items-center justify-center overflow-hidden">
+                                {story.user.avatar ? <img src={story.user.avatar} className="w-full h-full object-cover" /> : <span className="text-[17px] font-bold text-gray-700 leading-none">{story.user.initials}</span>}
+
+                              </div>
+                            </div>
+                            <span className="text-xs font-medium text-gray-700 truncate w-full text-center px-1">{story.user.name.split(' ')[0]}</span>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Optional Archival view for stories */}
+                      <div className="mt-8 pt-8 border-t border-gray-100/50">
+                        <div className="flex items-center justify-between px-2 mb-6">
+                          <h3 className="text-[15px] font-semibold text-gray-500 uppercase tracking-wider">Your Story Archive</h3>
+                          <Button variant="ghost" className="text-sm text-primary font-medium hover:bg-primary/5 px-3 h-8">View All</Button>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
+                          {[1, 2, 3, 4].map(id => (
+                            <div key={id} className="aspect-[9/16] rounded-xl bg-gradient-to-br from-primary/10 to-secondary/10 border border-gray-200/60 shadow-sm relative overflow-hidden group cursor-pointer hover:border-primary/40 transition-colors">
+                              <div className="absolute inset-0 flex items-center justify-center">
+                                <span className="text-xl opacity-20">Story {id}</span>
+                              </div>
+                              <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/50 to-transparent p-3 pt-8">
+                                <p className="text-white text-xs font-medium truncate">Yesterday</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
                   )}
                 </div>
-
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
-                  <Input
-                    placeholder="Search files..."
-                    value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
-                    onKeyDown={handleSearchKeyDown}
-                    onBlur={handleSearch}
-                    className="pl-10"
-                  />
-                </div>
-                <Button
-                  onClick={handleSearch}
-                  size="default"
-                  className="h-10 px-4 bg-accent hover:bg-accent/90 text-white"
-                >
-                  <Search className="h-4 w-4" />
-                </Button>
               </div>
-
-              {breadcrumbPath.length > 0 && (
-                <FolderBreadcrumb
-                  path={breadcrumbPath}
-                  onNavigate={handleNavigateToFolder}
-                />
-              )}
-
-              {isLoadingFiles ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                  {Array.from({ length: 8 }).map((_, index) => (
-                    <FileGridSkeleton key={index} />
-                  ))}
-                </div>
-              ) : filteredItems.length === 0 ? (
-                <Card className="p-12 text-center">
-                  <CardContent className="space-y-4">
-                    <div className="w-24 h-24 mx-auto bg-muted rounded-full flex items-center justify-center">
-                      <FolderIcon className="h-12 w-12 text-muted-foreground" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold mb-2">
-                        {searchQuery ? 'No files found' : 'This folder is empty'}
-                      </h3>
-                      <p className="text-muted-foreground mb-4">
-                        {searchQuery
-                          ? 'Try a different search term'
-                          : 'Start by creating a folder or uploading files'}
-                      </p>
-                      {!searchQuery && (
-                        <div className="flex gap-2 justify-center">
-                          <PermissionGate featureCode={FEATURES.VAULT_MANAGEMENT} action="create">
-                            <Button variant="outline" onClick={() => setIsCreateFolderModalOpen(true)}>
-                              <FolderPlus className="h-4 w-4 mr-2" />
-                              New Folder
-                            </Button>
-                          </PermissionGate>
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                  {filteredItems.map((item) => (
-                    <FileGridItem
-                      key={item.id}
-                      item={item}
-                      onOpen={handleOpenItem}
-                      onRename={(item) => {
-                        setSelectedItem(item);
-                        setIsRenameModalOpen(true);
-                      }}
-                      onDelete={handleDeleteItem}
-                      onShare={(item) => {
-                        setSelectedItem(item);
-                        setIsShareItemModalOpen(true);
-                      }}
-                      onDownload={handleDownloadItem}
-                      onMove={handleMoveItem}
-                      onCopy={handleCopyItem}
-                      onCut={handleCutItem}
-                      onMoveToFolder={handleMoveToFolderItem}
-                      isCut={clipboard?.item.id === item.id}
-                    />
-                  ))}
-                </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="shared" className="space-y-4">
-              <div className="flex gap-2 mb-6">
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
-                  <Input
-                    placeholder="Search shared files..."
-                    value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
-                    onKeyDown={handleSearchKeyDown}
-                    onBlur={handleSearch}
-                    className="pl-10"
-                  />
-                </div>
-                <Button
-                  onClick={handleSearch}
-                  size="default"
-                  className="h-10 px-4 bg-accent hover:bg-accent/90 text-white"
-                >
-                  <Search className="h-4 w-4" />
-                </Button>
-              </div>
-
-              {isLoadingFiles ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                  {Array.from({ length: 8 }).map((_, index) => (
-                    <FileGridSkeleton key={index} />
-                  ))}
-                </div>
-              ) : filteredItems.length === 0 ? (
-                <Card className="p-12 text-center">
-                  <CardContent className="space-y-4">
-                    <div className="w-24 h-24 mx-auto bg-muted rounded-full flex items-center justify-center">
-                      <Users className="h-12 w-12 text-muted-foreground" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold mb-2">No shared files</h3>
-                      <p className="text-muted-foreground">
-                        Files shared with you will appear here
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                  {filteredItems.map((item) => (
-                    <FileGridItem
-                      key={item.id}
-                      item={item}
-                      onOpen={handleOpenItem}
-                      onRename={(item) => {
-                        setSelectedItem(item);
-                        setIsRenameModalOpen(true);
-                      }}
-                      onDelete={handleDeleteItem}
-                      onShare={(item) => {
-                        setSelectedItem(item);
-                        setIsShareItemModalOpen(true);
-                      }}
-                      onDownload={handleDownloadItem}
-                      onMove={handleMoveItem}
-                      onCopy={handleCopyItem}
-                      onCut={handleCutItem}
-                      onMoveToFolder={handleMoveToFolderItem}
-                      isCut={clipboard?.item.id === item.id}
-                    />
-                  ))}
-                </div>
-              )}
-            </TabsContent>
-
-            <TabsContent value="file-types">
-              <div className="mb-8">
-                <PermissionGate featureCode={FEATURES.VAULT_MANAGEMENT} action="create">
-                  <UploadArea
-                    onFilesSelected={handleFilesSelected}
-                  />
-                </PermissionGate>
-              </div>
-
-              <div className="flex flex-col md:flex-row gap-4 mb-6">
-                <PermissionGate featureCode={FEATURES.VAULT_MANAGEMENT} action="create">
-                  <Button
-                    onClick={() => setIsStoryModalOpen(true)}
-                    className="flex items-center gap-2"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add Story
-                  </Button>
-                </PermissionGate>
-
-                <div className="flex-1 relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
-                  <Input
-                    placeholder="Search memories..."
-                    value={searchInput}
-                    onChange={(e) => setSearchInput(e.target.value)}
-                    onKeyDown={handleSearchKeyDown}
-                    onBlur={handleSearch}
-                    className="pl-10"
-                  />
-                </div>
-                <Button
-                  onClick={handleSearch}
-                  size="default"
-                  className="h-10 px-4 bg-accent hover:bg-accent/90 text-white"
-                >
-                  <Search className="h-4 w-4" />
-                </Button>
-              </div>
-
-              <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
-                <TabsList className="grid w-full grid-cols-5">
-                  <TabsTrigger value="all">All</TabsTrigger>
-                  <TabsTrigger value="photos">Photos</TabsTrigger>
-                  <TabsTrigger value="videos">Videos</TabsTrigger>
-                  <TabsTrigger value="audios">Audios</TabsTrigger>
-                  <TabsTrigger value="documents">Documents</TabsTrigger>
-                </TabsList>
-
-                {["photos", "videos", "audios", "documents"].map(
-                  (tab) => (
-                    <TabsContent key={tab} value={tab}>
-                      {isLoadingFiles ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                          {Array.from({ length: 8 }).map((_, index) => (
-                            <MemoryCardSkeleton key={index} />
-                          ))}
-                        </div>
-                      ) : filteredMemories.length === 0 ? (
-                        <Card className="p-6 md:p-12 text-center">
-                          <CardContent className="space-y-4 flex flex-col items-center">
-                            <div className="w-24 h-24 bg-muted rounded-full flex items-center justify-center">
-                              {(tab === "photos" || tab === "videos") && (
-                                <ImageIcon className="h-12 w-12 text-muted-foreground" />
-                              )}
-                              {(tab === "documents" || tab === "audios") && (
-                                <FileText className="h-12 w-12 text-muted-foreground" />
-                              )}
-                            </div>
-                            <div>
-                              <h3 className="text-lg font-semibold mb-2">
-                                No memories yet
-                              </h3>
-                              <p className="text-muted-foreground mb-4">
-                                Start building your family vault by uploading your memories.
-                              </p>
-                            </div>
-                            <Button
-                              onClick={() => setIsStoryModalOpen(true)}
-                              variant="outline"
-                            >
-                              <Plus className="h-4 w-4 mr-2" />
-                              Add Memories
-                            </Button>
-                          </CardContent>
-                        </Card>
-                      ) : (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-                          {filteredMemories.map((memory) => (
-                            <MemoryCard
-                              key={memory.id}
-                              memory={memory}
-                              onView={() => handleViewMemory(memory)}
-                              onEdit={() => handleEditMemory(memory)}
-                              onDelete={() => handleDeleteMemory(memory.id, memory.title, memory.fileCount || memory.files?.length || 0)}
-                              onShare={() => handleShareMemory(memory)}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </TabsContent>
-                  )
-                )}
-              </Tabs>
-            </TabsContent>
-          </Tabs>
-          </div>
-          </div>
             </div>
           </div>
         </div>
       </div>
+
+      <CreateStoryModal isOpen={isCreateStoryOpen} onClose={() => setIsCreateStoryOpen(false)} />
+      <StoryViewer isOpen={isStoryViewerOpen} onClose={() => setIsStoryViewerOpen(false)} storyUser={selectedStoryUser} />
 
       <StoryEditorModal
         isOpen={isStoryModalOpen}
@@ -1777,10 +1589,10 @@ const Vault = () => {
         }
         shareContext={
           sharedFilter === 'shared-with-me' ? 'shared-with-me' :
-          sharedFilter === 'shared-by-me' ? 'shared-by-me' :
-          tagFilter === 'tagged-me' ? 'tagged-with-me' :
-          tagFilter === 'tagged-others' ? 'tagged-by-me' :
-          null
+            sharedFilter === 'shared-by-me' ? 'shared-by-me' :
+              tagFilter === 'tagged-me' ? 'tagged-with-me' :
+                tagFilter === 'tagged-others' ? 'tagged-by-me' :
+                  null
         }
       />
 

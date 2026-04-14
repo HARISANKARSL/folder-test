@@ -121,7 +121,7 @@ export const VaultSidebar: React.FC<VaultSidebarProps> = ({
       </PermissionGate>
 
       {/* Browse Memories Section */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      {/* <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
         <div className="p-3">
           <div className="flex items-center gap-2.5 mb-3">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-100 to-purple-100 flex items-center justify-center">
@@ -134,7 +134,7 @@ export const VaultSidebar: React.FC<VaultSidebarProps> = ({
           </div>
 
           <div className="space-y-1">
-            {/* All Memories */}
+          
             <button
               onClick={handleAllMemories}
               className={cn(
@@ -161,13 +161,13 @@ export const VaultSidebar: React.FC<VaultSidebarProps> = ({
               )}>All Memories</span>
             </button>
 
-            {/* Divider */}
+          
             <div className="my-2 border-t border-gray-100" />
 
-            {/* Tagged Section Label */}
+            
             <p className="px-3 py-1 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Tagged</p>
 
-            {/* Tagged In Me */}
+   
             <button
               onClick={() => handleTagSelect('tagged-me')}
               className={cn(
@@ -194,7 +194,7 @@ export const VaultSidebar: React.FC<VaultSidebarProps> = ({
               )}>I'm Tagged In</span>
             </button>
 
-            {/* I Tagged Others */}
+   
             <button
               onClick={() => handleTagSelect('tagged-others')}
               className={cn(
@@ -221,13 +221,13 @@ export const VaultSidebar: React.FC<VaultSidebarProps> = ({
               )}>My Tags</span>
             </button>
 
-            {/* Divider */}
+          
             <div className="my-2 border-t border-gray-100" />
 
-            {/* Shared Section Label */}
+            
             <p className="px-3 py-1 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Shared</p>
 
-            {/* Shared With Me */}
+      
             <button
               onClick={() => handleSharedSelect('shared-with-me')}
               className={cn(
@@ -254,7 +254,7 @@ export const VaultSidebar: React.FC<VaultSidebarProps> = ({
               )}>Shared with Me</span>
             </button>
 
-            {/* Shared By Me */}
+           
             <button
               onClick={() => handleSharedSelect('shared-by-me')}
               className={cn(
@@ -282,7 +282,7 @@ export const VaultSidebar: React.FC<VaultSidebarProps> = ({
             </button>
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
