@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:a11y": "vitest run --reporter=verbose src/**/*.test.tsx",
+    "build:analyze": "vite build --mode analyze && npx vite-bundle-analyzer dist",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "typecheck": "tsc --noEmit"
+  }
+}

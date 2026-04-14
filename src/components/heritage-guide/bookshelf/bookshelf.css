@@ -1,0 +1,40 @@
+:root {
+  --shelf-wood: linear-gradient(180deg, #8b4513 0%, #a0522d 50%, #8b4513 100%);
+}
+
+/* A row "plank" behind the grid */
+.shelf-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: calc(100% - 22px);
+  background: var(--shelf-wood);
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.18), 0 4px 12px rgba(0, 0, 0, 0.25);
+  border-radius: 3px;
+  z-index: 0;
+}
+
+.shelf-row > * {
+  z-index: 1;
+}
+
+/* subtle perspective */
+.book-tilt {
+  transform-style: preserve-3d;
+  transform: perspective(700px) rotateY(0deg);
+}
+
+.group:hover .book-tilt {
+  transform: perspective(700px) rotateY(-6deg) translateY(-4px);
+}
+
+/* Additional styling for better book appearance */
+.book-tilt img {
+  transition: all 0.3s ease;
+}
+
+.group:hover .book-tilt img {
+  filter: brightness(1.1);
+}

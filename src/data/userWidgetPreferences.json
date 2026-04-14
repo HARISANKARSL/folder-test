@@ -1,0 +1,212 @@
+{
+  "users": {
+    "user-123": {
+      "userId": "user-123",
+      "religion": "hindu",
+      "hasCustomPreferences": true,
+      "preferencesVersion": 1,
+      "availableWidgets": [
+        {
+          "id": "family-tree-widget",
+          "widgetName": "Your Spiritual Lineage",
+          "category": "family",
+          "isVisible": true,
+          "displayOrder": 1,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "recent-rituals-widget",
+          "widgetName": "Recent Heritage Milestones",
+          "category": "spiritual",
+          "isVisible": true,
+          "displayOrder": 2,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "upcoming-ritual-widget",
+          "widgetName": "Next Heritage Celebration",
+          "category": "spiritual",
+          "isVisible": true,
+          "displayOrder": 3,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "vault-carousel-widget",
+          "widgetName": "Family Vault",
+          "category": "heritage",
+          "isVisible": true,
+          "displayOrder": 4,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "community-widget",
+          "widgetName": "Heritage Community",
+          "category": "community",
+          "isVisible": true,
+          "displayOrder": 5,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "large"
+          }
+        },
+        {
+          "id": "faith-tracker-widget",
+          "widgetName": "Faith Tracker",
+          "category": "spiritual",
+          "isVisible": true,
+          "displayOrder": 6,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "learning-widget",
+          "widgetName": "Learning Progress",
+          "category": "personal",
+          "isVisible": true,
+          "displayOrder": 7,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "alerts-widget",
+          "widgetName": "Alerts",
+          "category": "personal",
+          "isVisible": true,
+          "displayOrder": 8,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "full-width"
+          }
+        }
+      ]
+    },
+    "default": {
+      "userId": "default",
+      "religion": "common",
+      "hasCustomPreferences": false,
+      "preferencesVersion": 1,
+      "availableWidgets": [
+        {
+          "id": "family-tree-widget",
+          "widgetName": "Your Spiritual Lineage",
+          "category": "family",
+          "isVisible": true,
+          "displayOrder": 1,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "recent-rituals-widget",
+          "widgetName": "Recent Heritage Milestones",
+          "category": "spiritual",
+          "isVisible": true,
+          "displayOrder": 2,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "upcoming-ritual-widget",
+          "widgetName": "Next Heritage Celebration",
+          "category": "spiritual",
+          "isVisible": true,
+          "displayOrder": 3,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "vault-carousel-widget",
+          "widgetName": "Family Vault",
+          "category": "heritage",
+          "isVisible": true,
+          "displayOrder": 4,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "community-widget",
+          "widgetName": "Heritage Community",
+          "category": "community",
+          "isVisible": true,
+          "displayOrder": 5,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "large"
+          }
+        },
+        {
+          "id": "faith-tracker-widget",
+          "widgetName": "Faith Tracker",
+          "category": "spiritual",
+          "isVisible": true,
+          "displayOrder": 6,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "learning-widget",
+          "widgetName": "Learning Progress",
+          "category": "personal",
+          "isVisible": true,
+          "displayOrder": 7,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "medium"
+          }
+        },
+        {
+          "id": "alerts-widget",
+          "widgetName": "Alerts",
+          "category": "personal",
+          "isVisible": true,
+          "displayOrder": 8,
+          "colSpan": 1,
+          "customSettings": {
+            "theme": "default",
+            "size": "full-width"
+          }
+        }
+      ]
+    }
+  }
+}

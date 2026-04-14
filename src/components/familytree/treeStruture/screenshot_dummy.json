@@ -1,0 +1,175 @@
+{
+    "success": true,
+    "tree": {
+        "id": "P_e86c1eee-e55e-4ada-9499-9735aa8958ff",
+        "name": "Rahul Ratheesh",
+        "gender": "male",
+        "isRoot": true,
+        "parents": {
+            "mother": {
+                "id": "P_d51fd7f3-c317-4cb9-925c-0e758a2c2a81",
+                "name": "C Syama",
+                "gender": "female",
+                "hasHiddenRelatives": true
+            },
+            "father": {
+                "id": "P_3b86c3ef-cf86-4596-8dd7-57742300f245",
+                "name": "K Ratheesan",
+                "gender": "male",
+                "siblings": [
+                    {
+                        "id": "P_b141f322-57a3-4806-84a1-f2818fa977e0",
+                        "name": "Bhadran",
+                        "gender": "male",
+                        "spouses": [
+                            {
+                                "id": "P_3b9a304b-a162-4daf-bfd1-dfc1712ce774",
+                                "name": "Latha",
+                                "gender": "female",
+                                "color": "hsl(123, 65%, 60%)",
+                                "children": [],
+                                "hasHiddenRelatives": false
+                            }
+                        ],
+                        "hasHiddenRelatives": false
+                    },
+                    {
+                        "id": "P_a6546b0c-61bf-45f1-a6d3-4025c5b0a2b2",
+                        "name": "K Satheesan",
+                        "gender": "male",
+                        "spouses": [
+                            {
+                                "id": "P_64fda5d1-0c24-4719-91b8-aea77082bed7",
+                                "name": "Lali",
+                                "gender": "female",
+                                "color": "hsl(158, 65%, 60%)",
+                                "children": [],
+                                "hasHiddenRelatives": false
+                            }
+                        ],
+                        "hasHiddenRelatives": false
+                    }
+                ],
+                "parents": {
+                    "mother": {
+                        "id": "P_cda5efe3-d96a-42bf-b3ea-4b268834ad50",
+                        "name": "Vrindamma",
+                        "gender": "female",
+                        "hasHiddenRelatives": true
+                    },
+                    "father": {
+                        "id": "P_dea2c2f3-0fdb-4d04-babb-fce813b62d08",
+                        "name": "Kuttan Panicker",
+                        "gender": "male",
+                        "spouses": [
+                            {
+                                "id": "P_aaf51a57-3334-4a0a-83c1-c20118ec4be5",
+                                "name": "Wife 2",
+                                "gender": "female",
+                                "color": "hsl(317, 65%, 60%)",
+                                "children": [],
+                                "hasHiddenRelatives": false
+                            }
+                        ],
+                        "hasHiddenRelatives": true
+                    }
+                },
+                "hasHiddenRelatives": false
+            }
+        },
+        "spouses": [
+            {
+                "id": "P_35d14b30-bcd2-44f6-915b-a774fc191fc3",
+                "name": "Parvathy Ajith",
+                "gender": "female",
+                "color": "hsl(208, 65%, 60%)",
+                "children": [
+                    {
+                        "id": "P_fb24f805-c112-4cfd-ad2b-5a86ca8939c8",
+                        "name": "Tanvi Ajith Rahul",
+                        "gender": "female",
+                        "spouses": [
+                            {
+                                "id": "P_91cbaa5a-3246-4af1-81b0-b6a37daa6538",
+                                "name": "Hus 1",
+                                "gender": "male",
+                                "color": "hsl(20, 65%, 60%)",
+                                "children": [
+                                    {
+                                        "id": "P_7eaf6c06-695c-4731-bd13-cccaed472882",
+                                        "name": "Child 3",
+                                        "gender": "female",
+                                        "hasHiddenRelatives": false
+                                    },
+                                    {
+                                        "id": "P_5b9b2123-3662-4d23-8d71-a9c491318ca2",
+                                        "name": "Child 2",
+                                        "gender": "male",
+                                        "hasHiddenRelatives": false
+                                    }
+                                ],
+                                "hasHiddenRelatives": false
+                            },
+                            {
+                                "id": "P_bcec6ed9-7b95-4f4d-b4c0-cd4055f9a4ce",
+                                "name": "Hus 2",
+                                "gender": "male",
+                                "color": "hsl(218, 65%, 60%)",
+                                "children": [
+                                    {
+                                        "id": "P_ee58a470-a553-4572-9acb-449b7b168c2a",
+                                        "name": "Child 1",
+                                        "gender": "female",
+                                        "hasHiddenRelatives": false
+                                    }
+                                ],
+                                "hasHiddenRelatives": false
+                            }
+                        ],
+                        "hasHiddenRelatives": false
+                    }
+                ],
+                "hasHiddenRelatives": false
+            }
+        ],
+        "siblings": [
+            {
+                "id": "P_98632aa5-6ea4-4a55-a789-a1d45bee0c52",
+                "name": "Ramkesh Ratheesan",
+                "gender": "male",
+                "hasHiddenRelatives": false
+            },
+            {
+                "id": "P_3d251713-aafb-4c3d-a08b-b2277ccd7ceb",
+                "name": "Rakesh Ratheesan",
+                "gender": "male",
+                "spouses": [
+                    {
+                        "id": "P_abcd3bd7-6fde-4cd6-bc27-4744705a82ae",
+                        "name": "Divya Nath",
+                        "gender": "female",
+                        "color": "hsl(92, 65%, 60%)",
+                        "children": [
+                            {
+                                "id": "P_7a5a1c05-0369-4282-a75d-c9e213a5c19a",
+                                "name": "Dheera Rakesh",
+                                "gender": "female",
+                                "hasHiddenRelatives": false
+                            }
+                        ],
+                        "hasHiddenRelatives": false
+                    }
+                ],
+                "hasHiddenRelatives": false
+            }
+        ],
+        "hasHiddenRelatives": false
+    },
+    "familyKey": "FAM_b84eb02e-a369-4d22-9513-173e9f551906",
+    "stats": {
+        "totalMembers": 21,
+        "minGeneration": -2,
+        "maxGeneration": 2,
+        "totalGenerations": 5
+    }
+}

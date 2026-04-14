@@ -1,0 +1,69 @@
+# =========================
+# 🔐 Environment variables
+# =========================
+.env
+.env.*
+.env.local
+.env.development
+.env.test
+.env.production
+
+# =========================
+# 📦 Dependencies
+# =========================
+node_modules/
+.pnpm-store/
+.npm/
+.yarn/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# =========================
+# 🏗 Build outputs
+# =========================
+dist/
+dist-ssr/
+build/
+.out/
+
+# =========================
+# 📄 Logs
+# =========================
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# =========================
+# 🧪 Testing
+# =========================
+coverage/
+*.lcov
+
+# =========================
+# 🧠 IDE / Editors
+# =========================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# =========================
+# 🖥 OS files
+# =========================
+Thumbs.db
+
+# =========================
+# 🔒 Misc
+# =========================
+*.local

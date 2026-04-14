@@ -1,0 +1,16 @@
+const { getDefaultConfig } = require('expo/metro-config');
+
+const config = getDefaultConfig(__dirname);
+
+// Add monorepo support
+config.watchFolders = [
+  // Include workspace packages
+  require('path').resolve(__dirname, '../../packages'),
+];
+
+config.resolver.nodeModulesPaths = [
+  require('path').resolve(__dirname, 'node_modules'),
+  require('path').resolve(__dirname, '../../node_modules'),
+];
+
+module.exports = config;
